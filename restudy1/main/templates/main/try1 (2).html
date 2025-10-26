@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend</title>
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { width: 100%; height: 100vh; }
+        .controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        input[type="file"] {
+            margin-top: 10px;
+        }
+        #coordinates {
+            position: absolute;
+            top: 20px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 10;
+        }
+    </style>
+    <script type="text/javascript" src="https://js.api.here.com/v3/3.1/mapsjs-core.js" charset="utf-8"></script>
+    <script type="text/javascript" src="https://js.api.here.com/v3/3.1/mapsjs-service.js" charset="utf-8"></script>
+    <script type="text/javascript" src="https://js.api.here.com/v3/3.1/mapsjs-ui.js" charset="utf-8"></script>
+    <script type="text/javascript" src="https://js.api.here.com/v3/3.1/mapsjs-mapevents.js" charset="utf-8"></script>
+</head>
+<body>
+    <div id="map"></div>
+
+    <div class="controls">
+        <button onclick="startDrawingZone()">Нарисовать запретную зону</button>
+        <button onclick="startDrawingStopLine()">Нарисовать стоп-линию</button>
+        <button onclick="finishDrawing()">Завершить рисование</button>
+        <button onclick="clearZones()">Очистить зоны</button>
+        <button onclick="locateUser()">Найти меня</button>
+        <button onclick="exportGeoJSON()">Экспортировать зоны и линии (GeoJSON)</button>
+        <input type="file" id="fileInput" onchange="importGeoJSON(event)" />
+    </div>
+
+    <div id="coordinates"></div>
+
+    <script>
+        var platform = new H.service.Platform({
+            'apikey': 'CivMkaha6yuOx3M_HP9uocP6HydLEHanshFPtXPHO5M' // Замените на ваш ключ
+        });
+
+        var defaultLayers = platform.createDefaultLayers();
+        var map = new H.Map(document.getElementById('map'), defaultLayers.vector.normal.map, { zoom: 10, center: { lat: 42.8746, lng: 74.6126 } });
+        var behavior = new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
+        var ui = H.ui.UI.createDefault(map, defaultLayers);
+
+        var zones = loadZones(); // Загрузка зон из localStorage
+        var stopLines = loadStopLines(); // Загрузка стоп-линий из localStorage
+        var drawing = false;
+        var points = [];
+        var line;
+        var isDrawingZone = true; // true для зон, false для стоп-линий
+
+
+        //Эти функции позволяют начать рисование зоны или стоп-линии на карте,
+        //отслеживая и добавляя координаты точек при каждом клике пользователя.
+
+        function startDrawingZone() {
+            if (drawing) return;
+            isDrawingZone = true;
+            startDrawing();
+        }
+
+        function startDrawingStopLine() {
+            if (drawing) return;
+            isDrawingZone = false;
+            startDrawing();
+        }
+
+        function startDrawing() {
+            drawing = true;
+            points = [];
+            map.addEventListener('tap', addPoint);
+        }
+
+        function addPoint(evt) {
+            if (!drawing) return;
+
+            var coord = map.screenToGeo(evt.currentPointer.viewportX, evt.currentPointer.viewportY);
+            points.push(coord);
+
+            if (line) {
+                map.removeObject(line);
+            }
+
+            var lineString = new H.geo.LineString();
+            points.forEach(point => lineString.pushPoint(point));
+
+            var color = isDrawingZone ? 'red' : 'blue';
+            line = new H.map.Polyline(lineString, { style: { strokeColor: color, lineWidth: 4 } });
+            map.addObject(line);
+        }
+
+        function finishDrawing() {
+            if (!drawing) return;
+
+            if (isDrawingZone) {
+                zones.push(points.map(point => ({ lat: point.lat, lng: point.lng })));
+                saveZones();
+            } else {
+                stopLines.push(points.map(point => ({ lat: point.lat, lng: point.lng })));
+                saveStopLines();
+            }
+
+            points = [];
+            drawing = false;
+            map.removeEventListener('tap', addPoint);
+        }
+
+        function clearZones() {
+            map.getObjects().forEach(obj => {
+                if (obj instanceof H.map.Polyline) {
+                    map.removeObject(obj);
+                }
+            });
+            zones = [];
+            stopLines = [];
+            localStorage.removeItem('parkingZones');
+            localStorage.removeItem('stopLines');
+        }
+
+        function loadZones() {
+            var savedZones = JSON.parse(localStorage.getItem('parkingZones')) || [];
+            savedZones.forEach(zone => drawZone(zone, 'red'));
+            return savedZones;
+        }
+
+        function loadStopLines() {
+            var savedStopLines = JSON.parse(localStorage.getItem('stopLines')) || [];
+            savedStopLines.forEach(line => drawZone(line, 'blue'));
+            return savedStopLines;
+        }
+
+        function saveZones() {
+            localStorage.setItem('parkingZones', JSON.stringify(zones));
+        }
+
+        function saveStopLines() {
+            localStorage.setItem('stopLines', JSON.stringify(stopLines));
+        }
+
+        function drawZone(zone, color) {
+            var lineString = new H.geo.LineString();
+            zone.forEach(point => lineString.pushPoint(point));
+            var line = new H.map.Polyline(lineString, { style: { strokeColor: color, lineWidth: 4 } });
+            map.addObject(line);
+        }
+
+        function exportGeoJSON() {
+            var geoJson = {
+                "type": "FeatureCollection",
+                "features": [
+                    ...zones.map(zone => ({
+                        "type": "Feature",
+                        "geometry": { "type": "Polygon", "coordinates": [zone.map(point => [point.lng, point.lat])] },
+                        "properties": { "type": "parking_zone" }
+                    })),
+                    ...stopLines.map(line => ({
+                        "type": "Feature",
+                        "geometry": { "type": "LineString", "coordinates": line.map(point => [point.lng, point.lat]) },
+                        "properties": { "type": "stop_line" }
+                    }))
+                ]
+            };
+
+            var blob = new Blob([JSON.stringify(geoJson, null, 2)], { type: 'application/json' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'zones_and_stop_lines.geojson';
+            link.click();
+        }
+
+        function importGeoJSON(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    var data = JSON.parse(e.target.result);
+                    zones = data.features
+                        .filter(feature => feature.properties.type === "parking_zone")
+                        .map(feature => feature.geometry.coordinates[0].map(coord => ({ lat: coord[1], lng: coord[0] })));
+                    stopLines = data.features
+                        .filter(feature => feature.properties.type === "stop_line")
+                        .map(feature => feature.geometry.coordinates.map(coord => ({ lat: coord[1], lng: coord[0] })));
+
+                    saveZones();
+                    saveStopLines();
+                    loadZones();
+                    loadStopLines();
+                } catch (error) {
+                    alert("Ошибка при загрузке файла: " + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function locateUser() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        var userCoords = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        map.setCenter(userCoords);
+                        map.setZoom(14);
+                        var userMarker = new H.map.Marker(userCoords);
+                        map.addObject(userMarker);
+                        checkIfInRestrictedZone(userCoords);
+                        showCoordinates(userCoords);
+                    },
+                    function(error) {
+                        alert("Не удалось определить местоположение: " + error.message);
+                    }
+                );
+            } else {
+                alert("Геолокация не поддерживается вашим браузером.");
+            }
+        }
+
+        function checkIfInRestrictedZone(userCoords) {
+            var radius = 10; // Радиус в метрах
+            for (var i = 0; i < zones.length; i++) {
+                var zone = zones[i];
+                var closestDistance = Number.POSITIVE_INFINITY;
+
+                for (var j = 0; j < zone.length; j++) {
+                    var zonePoint = zone[j];
+                    var distance = calculateDistance(userCoords, zonePoint);
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                    }
+                }
+
+                if (closestDistance <= radius) {
+                    alert("Парковка запрещена в этой зоне или в пределах 10 метров!");
+                    return;
+                }
+            }
+            alert("Вы не в запретной зоне, можно парковаться.");
+        }
+
+        function calculateDistance(point1, point2) {
+            var R = 6371e3; // Радиус Земли в метрах
+            var lat1 = point1.lat * Math.PI / 180;
+            var lat2 = point2.lat * Math.PI / 180;
+            var deltaLat = (point2.lat - point1.lat) * Math.PI / 180;
+            var deltaLng = (point2.lng - point1.lng) * Math.PI / 180;
+
+            var a = Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) +
+                    Math.cos(lat1) * Math.cos(lat2) *
+                    Math.sin(deltaLng / 2) * Math.sin(deltaLng / 2);
+            var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        function showCoordinates(coords) {
+            var coordinatesDiv = document.getElementById("coordinates");
+            coordinatesDiv.innerHTML = "Ваши координаты: <br>Широта: " + coords.lat.toFixed(6) + "<br>Долгота: " + coords.lng.toFixed(6);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!-- create_request.html -->
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сураныч түзүү</title>
+</head>
+<body>
+    <h1>Сураныч түзүү</h1>
+    <form action="{% url 'create_request' %}" method="post">
+        {% csrf_token %}
+        <button type="submit">Сураныч түзүү</button>
+    </form>
+</body>
+</html>

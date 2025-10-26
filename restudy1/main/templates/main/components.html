@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+   <meta name="description" content="Rubic бетин колдонуп өнүгүүнү баштаңыз.">
+   <meta name="author" content="Devcrud">
+   <title>Жеке кабинет | Rubic</title>
+   <link rel="stylesheet" href="assets/vendors/themify-icons/css/themify-icons.css">
+   <link rel="stylesheet" href="assets/css/rubic.css">
+</head>
+<body>
+
+   <!-- Page Header -->
+   <header class="header header-mini">
+      <div class="header-title">Жеке кабинет</div>
+      <nav aria-label="breadcrumb">
+         <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="index.html">Башкы бет</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Жеке кабинет</li>
+         </ol>
+      </nav>
+   </header>
+
+   <!-- main content -->
+   <div class="container">
+      <div class="row mt-5">
+         <!-- User Information (left side) -->
+         <div class="col-md-5">
+            <h3>Сиз жөнүндө маалымат</h3>
+            <hr>
+            <div class="form-group d-flex align-items-center">
+               <input type="text" class="form-control mr-2" placeholder="Сиздин атыңыз" value="Иван" readonly>
+               <button class="btn btn-sm btn-secondary">Өзгөртүү</button>
+            </div>
+            <div class="form-group d-flex align-items-center">
+               <input type="text" class="form-control mr-2" placeholder="Сиздин фамилияңыз" value="Иванов" readonly>
+               <button class="btn btn-sm btn-secondary">Өзгөртүү</button>
+            </div>
+            <div class="form-group d-flex align-items-center">
+               <input type="text" class="form-control mr-2" placeholder="Паспорт маалыматтары" value="1234 567890" readonly>
+               <button class="btn btn-sm btn-secondary">Өзгөртүү</button>
+            </div>
+            <div class="form-group d-flex align-items-center">
+               <input type="text" class="form-control mr-2" placeholder="**** **** **** 1234" value="**** **** **** 4321" readonly>
+               <button class="btn btn-sm btn-secondary">Өзгөртүү</button>
+            </div>
+            <div class="form-group d-flex align-items-center">
+               <input type="email" class="form-control mr-2" placeholder="Сиздин email" value="ivan.ivanov@example.com" readonly>
+               <button class="btn btn-sm btn-secondary">Өзгөртүү</button>
+            </div>
+            <div class="form-group d-flex align-items-center">
+               <input type="text" class="form-control mr-2" placeholder="Бонус саны" value="250" readonly>
+               <button class="btn btn-sm btn-secondary">Өзгөртүү</button>
+            </div>
+         </div>
+
+         <!-- Applications (right side) -->
+         <div class="col-md-7">
+            <h3>Сиздин арыздар</h3>
+            <hr>
+            <!-- Sorting dropdown -->
+            <div class="form-group">
+               <label for="sortApplications">Арыздарды иргөө:</label>
+               <select class="form-control" id="sortApplications" onchange="sortApplications()">
+                  <option value="all">Баары</option>
+                  <option value="sending">Жөнөтүлүүдө</option>
+                  <option value="processing">Иштелүүдө</option>
+                  <option value="declined">Баш тартылды</option>
+                  <option value="approved">Бекитилди</option>
+               </select>
+            </div>
+
+            <!-- Applications list -->
+            <div id="applicationsList">
+               <div class="application-item" data-status="sending">
+                  <strong>Арыз 1</strong> - Жөнөтүлүүдө
+               </div>
+               <div class="application-item" data-status="processing">
+                  <strong>Арыз 2</strong> - Иштелүүдө
+               </div>
+               <div class="application-item" data-status="declined">
+                  <strong>Арыз 3</strong> - Баш тартылды
+               </div>
+               <div class="application-item" data-status="approved">
+                  <strong>Арыз 4</strong> - Бекитилди
+               </div>
+               <div class="application-item" data-status="sending">
+                  <strong>Арыз 5</strong> - Жөнөтүлүүдө
+               </div>
+               <div class="application-item" data-status="approved">
+                  <strong>Арыз 6</strong> - Бекитилди
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <!-- Page Footer -->
+   <footer class="footer py-4 bg-light">
+       <div class="container text-center">
+           <p class="mb-4 small">Автордук укук <script>document.write(new Date().getFullYear())</script> &copy; <a href="http://www.devcrud.com">DevCRUD</a></p>
+           <div class="social-links">
+               <a href="javascript:void(0)" class="text-dark"><i class="ti-facebook"></i></a>
+               <a href="javascript:void(0)" class="text-dark"><i class="ti-twitter-alt"></i></a>
+               <a href="javascript:void(0)" class="text-dark"><i class="ti-google"></i></a>
+               <a href="javascript:void(0)" class="text-dark"><i class="ti-pinterest-alt"></i></a>
+               <a href="javascript:void(0)" class="text-dark"><i class="ti-instagram"></i></a>
+               <a href="javascript:void(0)" class="text-dark"><i class="ti-rss"></i></a>
+           </div>
+       </div>
+   </footer>
+
+   <!-- core  -->
+   <script src="assets/vendors/jquery/jquery-3.4.1.js"></script>
+   <script src="assets/vendors/bootstrap/bootstrap.bundle.js"></script>
+   <script src="assets/js/rubic.js"></script>
+
+   <!-- Sorting script -->
+   <script>
+      function sortApplications() {
+         const selectedStatus = document.getElementById("sortApplications").value;
+         const applications = document.querySelectorAll(".application-item");
+
+         applications.forEach(app => {
+            app.style.display = (selectedStatus === "all" || app.getAttribute("data-status") === selectedStatus)
+               ? "block"
+               : "none";
+         });
+      }
+   </script>
+</body>
+</html>

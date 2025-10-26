@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+	<meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Rubic менен иштөөнү башта.">
+    <meta name="author" content="Devcrud">
+    <title>СТУКАЧ</title>
+    <!-- font icons -->
+   <link rel="stylesheet" href="{% static 'main/vendors/themify-icons/css/themify-icons.css' %}">
+    <!-- Bootstrap + Rubic main styles -->
+    <link rel="stylesheet" href="{% static 'main/css/rubic.css' %}">
+</head>
+<body data-spy="scroll" data-target=".navbar" data-offset="40" id="home">
+
+    <nav id="scrollspy" class="navbar page-navbar navbar-dark navbar-expand-md fixed-top" data-spy="affix" data-offset-top="20">
+        <div class="container">
+            <a class="navbar-brand" href="#"><strong class="text-primary">СТУ</strong><span class="text-light">КАЧ</span></a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Нускама</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">Карта</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#review">Жол эрежелери</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Колдоо кызматы</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-primary text-dark shadow-none ml-md-4" href="{% url 'profile' %}">Жеке кабинет</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="header d-flex justify-content-center" style="background-image: url('{% static "main/img/header.jpg" %}');">
+        <div class="container">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-7">
+                    <div class="header-content">
+                        <h3 class="header-title"><strong class="text-primary">СТУ</strong><span class="text-white">КАЧ</span></h3>
+                        <h4 class="header-subtitle">Жол эрежелерин бузуу тууралуу билдирүү жибериңиз</h4>
+                        <p>Эреже бузууну кабарлап, акча алыңыз</p>
+                        <form method="POST" action="{% url 'create_request' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-flat">Бузууну жиберүү</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-5 d-none d-md-block">
+                    <div id="registeredContent" class="text-center">
+                        <button class="btn btn-primary btn-block" onclick="submitApplication()">Сурам жиберүү</button>
+                    </div>
+                    <div id="unregisteredContent" class="text-center">
+                        <button class="btn btn-secondary btn-block" onclick="toggleDropdown()">Катталуу / Кирүү</button>
+                        <div id="dropdownContent" style="display: none;">
+                            <button class="btn btn-link" onclick="showRegisterForm()">Катталуу</button>
+                            <button class="btn btn-link" onclick="showLoginForm()">Кирүү</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <div class="row justify-content-around">
+                <div class="col-lg-8">
+                    <div class="tabs-container">
+                        <ul class="nav tab-nav" id="pills-tab">
+                            <li class="item"><a class="link active" data-toggle="pill" href="#pills-home">Таб 1</a></li>
+                            <li class="item"><a class="link" data-toggle="pill" href="#pills-profile">Таб 2</a></li>
+                            <li class="item"><a class="link" data-toggle="pill" href="#pills-contact">Таб 3</a></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="pills-home">
+                                <h4 class="title">Туура эмес жерде токтотуу</h4>
+                                <p>Сурам кантип туура жиберилет?</p>
+                                <ul>
+                                    <li>Унаанын ар тараптан түшүрүлгөн бир нече сүрөтүн жибериңиз, бирөөсүндө номер так көрүнүшү керек</li>
+                                    <li>Так даректи жазыңыз</li>
+                                    <li>Бир эле унаага жана дарекке күнүнө 1 эле сурам жиберилет</li>
+                                </ul>
+                            </div>
+                            <div class="tab-pane fade" id="pills-profile">
+                                <h4 class="title">Кызыл чыракка өтүү</h4>
+                                <p>Сурам кантип туура жиберилет?</p>
+                                <ul>
+                                    <li>Ар түрдүү ракурстан сүрөткө тартыңыз</li>
+                                    <li>Так даректи кошуңуз</li>
+                                    <li>Күнүнө бир эле унаага сурам болот</li>
+                                </ul>
+                            </div>
+                            <div class="tab-pane fade" id="pills-contact">
+                                <h4 class="title">Стоп линия</h4>
+                                <p>Сурам кантип туура жиберилет?</p>
+                                <ul>
+                                    <li>Номер так көрүнгөн сүрөт керек</li>
+                                    <li>Дарек так жазылышы зарыл</li>
+                                    <li>Күнүнө бир эле сурамга уруксат берилет</li>
+                                    <li>Машинанын стоп линиядан өтүп турганы так көрүнүшү керек</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-none d-lg-block align-self-center">
+                    <img src="{% static 'main/img/eiffel-tower.svg' %}" alt="" class="w-100 tower">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="row justify-content-between">
+                <div class="col-md-5 align-self-center mb-4 mb-md-0">
+                    <img src="{% static 'main/img/img.jpg' %}" alt="" class="shadow w-100">
+                </div>
+                <div class="col-md-6 col-lg-5">
+                    <h6 class="title">Сыйлык</h6>
+                    <ul class="list-unstyled mt-4">
+                        <li class="media">
+                            <div class="circle-40 mr-3 mt-1"><i class="ti-gift"></i></div>
+                            <div class="media-body">
+                                <h6 class="mb-2">Сизге белгилүү суммадагы акча/бонус берилет</h6>
+                                <p>Сурам бекитилсе, жана бузуучу айыпты төлөсө, сизге акча түшөт</p>
+                            </div>
+                        </li>
+                        <li class="media">
+                            <div class="circle-40 mr-3 mt-1"><i class="ti-face-smile"></i></div>
+                            <div class="media-body">
+                                <h6 class="mb-2">Жакшыралы together!</h6>
+                                <p>Сиздин билдирүүлөрүңүз жол кырсыктары менен тыгындардын санын азайтат</p>
+                            </div>
+                        </li>
+                        <li class="media">
+                            <div class="circle-40 mr-3 mt-1"><i class="ti-microphone"></i></div>
+                            <div class="media-body">
+                                <h6 class="mb-2">Угулуңуз</h6>
+                                <p>Сиз мурун айта албаган эреже бузуулар тууралуу эми билдире аласыз</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="row justify-content-between">
+                <div class="col-md-6 col-lg-5 align-self-center">
+                    <h6 class="title">Чектөөлөр жана эрежелер</h6>
+                    <p>Бир унаага бир эле күндө бир гана сурам кабыл алынат (ошол эле дарек боюнча)</p>
+                    <p><strong>Даректи так көрсөтүшүңүз милдеттүү!</strong></p>
+                    <p>Эгер туура эмес дарек көрсөтүлсө — аккаунт түбөлүк блокко алынат.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

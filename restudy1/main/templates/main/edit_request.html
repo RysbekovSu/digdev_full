@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Rubic баракчасы менен иштөөнү башта.">
+    <meta name="author" content="Devcrud">
+    <title>Суранычты түзөтүү</title>
+
+    <!-- Шрифттер жана стилдер -->
+    <link rel="stylesheet" href="{% static 'main/vendors/themify-icons/css/themify-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'main/css/rubic.css' %}">
+    <link rel="stylesheet" href="{% static 'main/css/edit_request_page.css' %}">
+</head>
+<body data-spy="scroll" data-target=".navbar" data-offset="40" id="home" class="edit-request-page">
+
+    <!-- Навигация -->
+    <nav id="scrollspy" class="navbar page-navbar navbar-dark navbar-expand-md fixed-top edit-request-page-navbar" data-spy="affix" data-offset-top="20">
+        <div class="container">
+            <a class="navbar-brand" href="#"><strong class="text-primary">СТУ</strong><span class="text-light">КАЧ</span></a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main' %}">Нускама</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main' %}">Карта</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main' %}">ЖКЭ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main' %}">Колдоо кызматы</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-primary text-dark shadow-none ml-md-4" href="components.html">Жеке кабинет</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Негизги контент -->
+    <div class="container mt-5 pt-5 edit-request-page-content">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Жүктөлгөн сүрөттөр -->
+            <h3 class="edit-request-page-header">Жүктөлгөн сүрөттөр</h3>
+            <div class="edit-request-page-photos">
+                {% for photo in request_instance.photos.all %}
+                    <div class="edit-request-page-photo">
+                        <img src="{{ photo.photo.url }}" alt="Сүрөт" width="200px">
+                        <span>{{ photo.photo.url }}</span>
+
+                        <!-- Жаңы сүрөт жүктөө -->
+                        <label for="new_photo_{{ photo.id }}" class="edit-request-page-label">Жаңы сүрөт жүктөө:</label>
+                        <input type="file" name="new_photo_{{ photo.id }}" class="form-control" accept="image/*">
+                        <button type="submit" name="save_photo" value="{{ photo.id }}" class="btn btn-success edit-request-page-button">Бул сүрөттү сактоо</button>
+
+                        <!-- Сүрөттү өчүрүү -->
+                        <button type="submit" name="delete_photo" value="{{ photo.id }}" class="btn btn-danger edit-request-page-button">Бул сүрөттү өчүрүү</button>
+                    </div>
+                {% empty %}
+                    <p>Сүрөттөр жүктөлгөн эмес.</p>
+                {% endfor %}
+            </div>
+
+            <!-- Жаңы сүрөт жүктөө -->
+            <h3 class="edit-request-page-header">Жаңы сүрөт жүктөө</h3>
+            <input type="file" name="photo" class="form-control edit-request-page-file-input" accept="image/*">
+            <button type="submit" name="upload_photo" class="btn btn-primary edit-request-page-button">Сүрөт жүктөө</button>
+
+            <hr class="edit-request-page-divider">
+        </form>
+
+        <!-- Суранычты түзөтүү формасы -->
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <h3 class="edit-request-page-header">Суранычты түзөтүү</h3>
+            {{ request_form.as_p }}
+
+            <!-- Геомаалымат -->
+            <div class="form-group edit-request-page-form-group">
+                <label for="geoinf0" class="edit-request-page-label">Геомаалымат</label>
+                <input type="text" class="form-control" id="geoinf0" name="geoinf0" value="{{ request_instance.geoinf0 }}">
+            </div>
+
+            <!-- Унаанын номери -->
+            <div class="form-group edit-request-page-form-group">
+                <label for="platenumber" class="edit-request-page-label">Унаанын номери</label>
+                <input type="text" class="form-control" id="platenumber" name="platenumber" value="{{ request_instance.platenumber }}">
+            </div>
+
+            <!-- Алдамчылыктын түрү -->
+            <div class="form-group edit-request-page-form-group">
+                <label for="typeoffraud" class="edit-request-page-label">Алдамчылыктын түрү</label>
+                <input type="text" class="form-control" id="typeoffraud" name="typeoffraud" value="{{ request_instance.typeoffraud }}">
+            </div>
+
+            <!-- Сактоо жана өчүрүү -->
+            <div class="form-group">
+                <button type="submit" name="save" class="btn btn-success edit-request-page-button">Өзгөртүүлөрдү сактоо</button>
+                <button type="submit" name="delete_request" class="btn btn-danger edit-request-page-button">Суранычты өчүрүү</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Скрипттер -->
+    <script src="{% static 'main/vendors/jquery/jquery-3.4.1.js' %}"></script>
+    <script src="{% static 'main/vendors/bootstrap/bootstrap.bundle.js' %}"></script>
+    <script src="{% static 'main/vendors/bootstrap/bootstrap.affix.js' %}"></script>
+    <script src="{% static 'main/js/rubic.js' %}"></script>
+
+    <!-- Төмөнкү бөлүк -->
+    <footer class="footer py-4 bg-dark text-light edit-request-page-footer">
+        <div class="container text-center">
+            <p class="mb-4 small">Copyright <script>document.write(new Date().getFullYear())</script> &copy; <a href="http://www.devcrud.com">DevCRUD</a></p>
+            <div class="social-links">
+                <a href="javascript:void(0)" class="link"><i class="ti-facebook"></i></a>
+                <a href="javascript:void(0)" class="link"><i class="ti-twitter-alt"></i></a>
+                <a href="javascript:void(0)" class="link"><i class="ti-google"></i></a>
+                <a href="javascript:void(0)" class="link"><i class="ti-pinterest-alt"></i></a>
+                <a href="javascript:void(0)" class="link"><i class="ti-instagram"></i></a>
+                <a href="javascript:void(0)" class="link"><i class="ti-rss"></i></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

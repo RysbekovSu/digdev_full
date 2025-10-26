@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% block content %}
+  <h1>Главная страница</h1>
+<form method="POST" action="{% url 'create_request' %}">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-primary">Создать запрос</button>
+</form>{% endblock %}
+</body>
+</html>

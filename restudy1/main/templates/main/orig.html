@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend</title>
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { width: 100%; height: 100vh; }
+        .controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        input[type="file"] {
+            margin-top: 10px;
+        }
+        #coordinates {
+            position: absolute;
+            top: 20px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 10;
+        }
+    </style>
+    <script type="text/javascript" src="https://js.api.here.com/v3/3.1/mapsjs-core.js" charset="utf-8"></script>
+    <script type="text/javascript" src="https://js.api.here.com/v3/3.1/mapsjs-service.js" charset="utf-8"></script>
+    <script type="text/javascript" src="https://js.api.here.com/v3/3.1/mapsjs-ui.js" charset="utf-8"></script>
+    <script type="text/javascript" src="https://js.api.here.com/v3/3.1/mapsjs-mapevents.js" charset="utf-8"></script>
+</head>
+<body>
+    <div id="map"></div>
+
+    <div class="controls">
+        <button onclick="startDrawingZone()">Тыюу салынган аймакты тартуу</button>
+        <button onclick="startDrawingStopLine()">Стоп сызык тартуу</button>
+        <button onclick="finishDrawing()">Тартууну бүтүрүү</button>
+        <button onclick="clearZones()">Аймактарды тазалоо</button>
+        <button onclick="locateUser()">Мени тап</button>
+        <button onclick="exportGeoJSON()">Аймактар менен сызыктарды экспорттоо (GeoJSON)</button>
+        <input type="file" id="fileInput" onchange="importGeoJSON(event)" />
+    </div>
+
+    <div id="coordinates"></div>
+
+    <script>
+        // ... [весь остальной код остаётся прежним]
+
+        function locateUser() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        var userCoords = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        map.setCenter(userCoords);
+                        map.setZoom(14);
+                        var userMarker = new H.map.Marker(userCoords);
+                        map.addObject(userMarker);
+                        checkIfInRestrictedZone(userCoords);
+                        showCoordinates(userCoords);
+                    },
+                    function(error) {
+                        alert("Жер жайгашууңузду аныктоодо ката кетти: " + error.message);
+                    }
+                );
+            } else {
+                alert("Сиздин браузер геолокацияны колдобойт.");
+            }
+        }
+
+        function checkIfInRestrictedZone(userCoords) {
+            var radius = 10; // Радиус в метрах
+            for (var i = 0; i < zones.length; i++) {
+                var zone = zones[i];
+                var closestDistance = Number.POSITIVE_INFINITY;
+
+                for (var j = 0; j < zone.length; j++) {
+                    var zonePoint = zone[j];
+                    var distance = calculateDistance(userCoords, zonePoint);
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                    }
+                }
+
+                if (closestDistance <= radius) {
+                    alert("Бул аймакта же 10 метр ичинде токтоого тыюу салынган!");
+                    return;
+                }
+            }
+            alert("Сиз тыюу салынган аймакта эмессиз, токтосоңуз болот.");
+        }
+
+        function importGeoJSON(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    var data = JSON.parse(e.target.result);
+                    zones = data.features
+                        .filter(feature => feature.properties.type === "parking_zone")
+                        .map(feature => feature.geometry.coordinates[0].map(coord => ({ lat: coord[1], lng: coord[0] })));
+                    stopLines = data.features
+                        .filter(feature => feature.properties.type === "stop_line")
+                        .map(feature => feature.geometry.coordinates.map(coord => ({ lat: coord[1], lng: coord[0] })));
+
+                    saveZones();
+                    saveStopLines();
+                    loadZones();
+                    loadStopLines();
+                } catch (error) {
+                    alert("Файлды жүктөөдө ката кетти: " + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ...
+    </script>
+</body>
+</html>

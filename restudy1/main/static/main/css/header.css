@@ -1,0 +1,38 @@
+
+h1{
+    color:#fff;
+}
+
+.header{
+    border:solid black 2px;
+    width:1200px;
+}
+header{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  margin-left:150px;
+  border:black 2px;
+}
+ul{
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+li{
+  margin: 10px 20px;
+}
+a{
+  text-decoration: none;
+  color: white;
+  padding: 15px 20px;
+  background: linear-gradient(red, blue);
+  border-radius: 10px;
+  transition: all .1s;
+}
+a:hover{
+  padding: 10px 20px;
+  background: linear-gradient(blue, lightblue);
+}
